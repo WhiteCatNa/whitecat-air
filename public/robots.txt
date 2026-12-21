@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://whitecat-air.pages.dev/sitemap-index.xml

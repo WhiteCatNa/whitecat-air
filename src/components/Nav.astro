@@ -1,0 +1,59 @@
+---
+import { SITE } from '../data/site';
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) => {
+  if (href === '/') return pathname === '/';
+  return pathname === href || pathname.startsWith(`${href}/`);
+};
+---
+
+<header class="floating-nav-wrap">
+  <div class="floating-nav">
+    <a href="/" class="nav-brand">
+      <img src="/images/avatar.jpg" alt="WhiteCat 头像" class="nav-avatar" width="34" height="34" />
+      <span>{SITE.name}</span>
+    </a>
+
+    <nav aria-label="主导航">
+      <ul class="nav-pills">
+        {SITE.nav.map((item) => (
+          <li>
+            <a href={item.href} class:list={['nav-pill', { active: isActive(item.href) }]}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <button
+      id="sky-toggle"
+      type="button"
+      class="sky-toggle"
+      aria-label="切换晴空与星夜场景"
+      title="一键切换新海诚晴空 / 彗星星夜"
+    >
+      <span class="label-day">☀️ 晴空</span>
+      <span class="label-night">🌙 星夜</span>
+    </button>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const btn = document.getElementById('sky-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('air-theme', next);
+      } catch {
+        // ignore
+      }
+      window.dispatchEvent(new CustomEvent('air-theme-change', { detail: next }));
+    });
+  })();
+</script>

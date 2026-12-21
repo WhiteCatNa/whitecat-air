@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { WORK_GROUPS, WORKS } from '../data/works';
+
+const groups = ['all', 'app', 'game', 'engineering', 'lab'] as const;
+const counts = Object.fromEntries(
+  groups.map((g) => [g, g === 'all' ? WORKS.length : WORKS.filter((w) => w.group === g).length])
+);
+---
+
+<BaseLayout title="作品橱窗" description="Apple App Store 玻璃质感呈现 WhiteCatNa 的公开开源应用、独立游戏与工程测量工具。">
+  <div class="container">
+    <section class="sub-hero">
+      <div class="kicker">App Store Showcase</div>
+      <h1 class="sub-title">作品橱窗</h1>
+      <p class="sub-desc">
+        把公开的原生应用、海岸独立游戏与工程算量工具装进玻璃展柜里。按顶部分段标签即可快速筛选。
+      </p>
+    </section>
+
+    <div class="glass segmented" role="tablist" aria-label="按类别筛选作品">
+      {groups.map((g, idx) => (
+        <button type="button" class:list={['seg-btn', { active: idx === 0 }]} data-group={g}>
+          {WORK_GROUPS[g]} ({counts[g]})
+        </button>
+      ))}
+    </div>
+
+    <div class="works-grid" id="works-grid">
+      {WORKS.map((w) => (
+        <article class="glass glass-interactive work-card" data-work-group={w.group}>
+          <div class="work-top">
+            <div class="work-icon" style={`background: ${w.gradient};`} aria-hidden="true">
+              {w.glyph}
+            </div>
+            <div>
+              <h2 class="card-h2" style="font-size: 1.2rem; margin-bottom: 3px;">{w.name}</h2>
+              <div style="font-size: 0.84rem; color: var(--text-tertiary);">{w.tagline}</div>
+            </div>
+          </div>
+
+          <p class="card-p">{w.summary}</p>
+
+          <div class="pill-tags">
+            {w.highlights.map((h) => (
+              <span class="soft-pill">{h}</span>
+            ))}
+          </div>
+
+          <div class="work-foot">
+            <span class="mono">
+              {w.platform}
+              {w.stars ? ` · ★ ${w.stars}` : ''}
+            </span>
+            <a
+              href={w.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-tint"
+              style="padding: 6px 14px; font-size: 0.8rem;"
+            >
+              打开 ↗
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const btns = document.querySelectorAll('.seg-btn');
+    const cards = document.querySelectorAll('#works-grid [data-work-group]');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const g = btn.getAttribute('data-group');
+        btns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        cards.forEach((card) => {
+          const cg = card.getAttribute('data-work-group');
+          card.style.display = g === 'all' || cg === g ? '' : 'none';
+        });
+      });
+    });
+  })();
+</script>

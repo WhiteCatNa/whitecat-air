@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#F472B6"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#sky)"/>
+  <!-- 白猫剪影 -->
+  <path d="M18 44c0-9 5.5-16 14-16s14 7 14 16v3H18v-3Z" fill="#FFFFFF" fill-opacity="0.96"/>
+  <path d="M20 27l-2.5-10.5 9.2 5.6L20 27Z" fill="#FFFFFF" fill-opacity="0.96"/>
+  <path d="M44 27l2.5-10.5-9.2 5.6L44 27Z" fill="#FFFFFF" fill-opacity="0.96"/>
+  <circle cx="26.5" cy="36" r="2.2" fill="#0F172A"/>
+  <circle cx="37.5" cy="36" r="2.2" fill="#0F172A"/>
+  <path d="M30.5 39.5c1 .9 2 .9 3 0" stroke="#F472B6" stroke-width="2" stroke-linecap="round"/>
+</svg>

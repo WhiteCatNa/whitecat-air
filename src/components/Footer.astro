@@ -1,0 +1,19 @@
+---
+import { SITE } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="glass footer-pill">
+      <div>© {year} {SITE.name} · Crafted with Astro &amp; Liquid Glass</div>
+      <div class="footer-links">
+        <a href={SITE.techSite} target="_blank" rel="noopener noreferrer">技术主站 ↗</a>
+        <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="/gallery">插画廊</a>
+        <a href="/works">作品橱窗</a>
+        <a href="/notes">随笔</a>
+      </div>
+    </div>
+  </div>
+</footer>

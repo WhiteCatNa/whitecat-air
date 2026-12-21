@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const fmtDate = (d: Date) => d.toISOString().slice(0, 10);
+---
+
+<BaseLayout title="晴空随笔" description="WhiteCat Air 的设计思考、二次元光影美学与独立开发碎片记录。">
+  <div class="container">
+    <section class="sub-hero">
+      <div class="kicker">Sky Journal</div>
+      <h1 class="sub-title">晴空随笔</h1>
+      <p class="sub-desc">记录关于界面光影、独立游戏、桌面工具与日常灵感的轻盈片段。</p>
+    </section>
+
+    <div class="notes-list">
+      {notes.map((n) => (
+        <a href={`/notes/${n.id}`} class="glass glass-interactive note-card">
+          <div class="note-meta mono">
+            <span>{fmtDate(n.data.pubDate)}</span>
+            <span class="soft-pill">{n.data.mood}</span>
+          </div>
+          <h2 class="card-h2" style="font-size: 1.25rem;">{n.data.title}</h2>
+          <p class="card-p">{n.data.description}</p>
+          <div class="pill-tags" style="margin-top: auto; padding-top: 8px;">
+            {n.data.tags.map((t) => (
+              <span class="soft-pill">{t}</span>
+            ))}
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { GALLERY } from '../data/site';
+---
+
+<BaseLayout title="插画廊" description="新海诚晴空、彗星星夜与白猫主题原创二次元壁纸画廊，支持全屏 Lightbox 浏览与原图下载。">
+  <div class="container">
+    <section class="sub-hero">
+      <div class="kicker">Original Anime Gallery</div>
+      <h1 class="sub-title">晴空与星夜插画廊</h1>
+      <p class="sub-desc">
+        为本站定制的 4 幅新海诚光影 × 白猫二次元原画。点击任意画面可全屏放大欣赏，支持左右键切换与保存壁纸。
+      </p>
+    </section>
+
+    <div class="gallery-grid">
+      {GALLERY.map((item, index) => (
+        <article class="glass glass-interactive gallery-item">
+          <button
+            type="button"
+            class="gallery-thumb-btn"
+            data-lightbox-index={index}
+            aria-label={`全屏查看 ${item.title}`}
+          >
+            <img src={item.src} alt={item.title} loading={index < 2 ? 'eager' : 'lazy'} />
+            <span class="gallery-badge">{item.scene}</span>
+          </button>
+
+          <div class="gallery-body">
+            <div class="gallery-head">
+              <div>
+                <h2 class="card-h2" style="font-size: 1.15rem; margin-bottom: 3px;">{item.title}</h2>
+                <div class="mono" style="font-size: 0.76rem; color: var(--text-tertiary);">{item.subtitle}</div>
+              </div>
+              <div class="swatches" title="画面主色调">
+                {item.palette.map((hex) => (
+                  <span class="swatch" style={`background: ${hex};`} title={hex}></span>
+                ))}
+              </div>
+            </div>
+
+            <p class="card-p">{item.story}</p>
+
+            <div class="gallery-foot">
+              <button
+                type="button"
+                class="btn btn-tint"
+                style="padding: 6px 13px; font-size: 0.8rem;"
+                data-lightbox-index={index}
+              >
+                全屏预览
+              </button>
+              <a
+                href={item.src}
+                download={`${item.id}.jpg`}
+                class="mono"
+                style="color: var(--accent); font-size: 0.8rem;"
+              >
+                下载原图 ↓
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <!-- Apple 风格全屏毛玻璃 Lightbox -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="全屏插画预览">
+    <div class="lightbox-inner">
+      <img id="lb-img" class="lightbox-img" src="" alt="" />
+      <div class="lightbox-bar">
+        <div>
+          <strong id="lb-title"></strong>
+          <span id="lb-sub" class="mono" style="margin-left: 10px; font-size: 0.78rem; opacity: 0.8;"></span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-glass" style="padding: 6px 12px; font-size: 0.82rem;" id="lb-prev">← 上一张</button>
+          <button type="button" class="btn btn-glass" style="padding: 6px 12px; font-size: 0.82rem;" id="lb-next">下一张 →</button>
+          <button type="button" class="btn btn-apple" style="padding: 6px 14px; font-size: 0.82rem;" id="lb-close">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline define:vars={{ items: GALLERY }}>
+  (() => {
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const lbTitle = document.getElementById('lb-title');
+    const lbSub = document.getElementById('lb-sub');
+    const prevBtn = document.getElementById('lb-prev');
+    const nextBtn = document.getElementById('lb-next');
+    const closeBtn = document.getElementById('lb-close');
+    if (!lb || !lbImg || !lbTitle || !lbSub) return;
+
+    let current = 0;
+
+    const show = (idx) => {
+      current = (idx + items.length) % items.length;
+      const item = items[current];
+      lbImg.src = item.src;
+      lbImg.alt = item.title;
+      lbTitle.textContent = item.title;
+      lbSub.textContent = `${current + 1} / ${items.length}`;
+      lb.hidden = false;
+      document.body.style.overflow = 'hidden';
+    };
+
+    const close = () => {
+      lb.hidden = true;
+      document.body.style.overflow = '';
+    };
+
+    document.querySelectorAll('[data-lightbox-index]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const idx = Number(el.getAttribute('data-lightbox-index') || '0');
+        show(idx);
+      });
+    });
+
+    prevBtn?.addEventListener('click', () => show(current - 1));
+    nextBtn?.addEventListener('click', () => show(current + 1));
+    closeBtn?.addEventListener('click', close);
+    lb.addEventListener('click', (e) => {
+      if (e.target === lb) close();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (lb.hidden) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    });
+  })();
+</script>

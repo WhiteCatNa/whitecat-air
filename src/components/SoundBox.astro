@@ -1,0 +1,201 @@
+---
+// 纯 Web Audio API 治愈氛围音盒（海岸潮声 / 夏日风铃 / 窗边细雨），零外链音频文件
+---
+
+<section class="glass glass-interactive bento-card span-5 sound-card" aria-label="白猫氛围音盒">
+  <div>
+    <div class="kicker">Ambient Soundbox</div>
+    <div class="disc-row">
+      <div class="vinyl-wrap">
+        <div class="vinyl-disc" id="vinyl-disc"></div>
+      </div>
+      <div>
+        <h2 class="card-h2" style="margin-bottom: 4px;">白猫氛围留声机</h2>
+        <p class="card-p" id="sound-status">纯浏览器合成白噪音 · 点击播放</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sound-modes" role="tablist" aria-label="氛围音效选择">
+    <button type="button" class="sound-mode active" data-sound="ocean">🌊 海岸潮声</button>
+    <button type="button" class="sound-mode" data-sound="chime">🎐 夏日风铃</button>
+    <button type="button" class="sound-mode" data-sound="rain">🌧️ 窗边细雨</button>
+  </div>
+
+  <div class="sound-controls">
+    <button type="button" class="play-btn" id="sound-play">▶ 播放氛围</button>
+    <input
+      id="sound-vol"
+      class="vol-slider"
+      type="range"
+      min="0"
+      max="1"
+      step="0.02"
+      value="0.45"
+      aria-label="音量调节"
+    />
+  </div>
+</section>
+
+<script>
+  (() => {
+    const playBtn = document.getElementById('sound-play') as HTMLButtonElement | null;
+    const volEl = document.getElementById('sound-vol') as HTMLInputElement | null;
+    const statusEl = document.getElementById('sound-status');
+    const discEl = document.getElementById('vinyl-disc');
+    const modeBtns = document.querySelectorAll<HTMLButtonElement>('[data-sound]');
+    if (!playBtn || !volEl || !statusEl || !discEl) return;
+
+    type SoundMode = 'ocean' | 'chime' | 'rain';
+    const LABELS: Record<SoundMode, string> = {
+      ocean: '正在播放 · 海滨铁道潮声',
+      chime: '正在播放 · 夏日玻璃风铃',
+      rain: '正在播放 · 晴窗轻雨白噪音',
+    };
+
+    let ctx: AudioContext | null = null;
+    let masterGain: GainNode | null = null;
+    let activeCleanup: (() => void) | null = null;
+    let isPlaying = false;
+    let currentMode: SoundMode = 'ocean';
+
+    const createNoiseBuffer = (audioCtx: AudioContext, seconds = 3) => {
+      const length = audioCtx.sampleRate * seconds;
+      const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + 0.02 * white) / 1.02;
+        lastOut = data[i];
+        data[i] *= 3.2;
+      }
+      return buffer;
+    };
+
+    const stopCurrent = () => {
+      if (activeCleanup) {
+        activeCleanup();
+        activeCleanup = null;
+      }
+    };
+
+    const startMode = (mode: SoundMode) => {
+      stopCurrent();
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        ctx = new AudioCtx();
+        masterGain = ctx.createGain();
+        masterGain.gain.value = parseFloat(volEl.value);
+        masterGain.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume();
+      }
+      if (!masterGain) return;
+
+      if (mode === 'ocean' || mode === 'rain') {
+        const src = ctx.createBufferSource();
+        src.buffer = createNoiseBuffer(ctx, 4);
+        src.loop = true;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = mode === 'ocean' ? 'lowpass' : 'bandpass';
+        filter.frequency.value = mode === 'ocean' ? 360 : 1200;
+        filter.Q.value = mode === 'ocean' ? 0.8 : 0.6;
+
+        const modGain = ctx.createGain();
+        modGain.gain.value = mode === 'ocean' ? 0.55 : 0.32;
+
+        let lfo: OscillatorNode | null = null;
+        if (mode === 'ocean') {
+          lfo = ctx.createOscillator();
+          lfo.frequency.value = 0.14;
+          const lfoGain = ctx.createGain();
+          lfoGain.gain.value = 0.25;
+          lfo.connect(lfoGain);
+          lfoGain.connect(modGain.gain);
+          lfo.start();
+        }
+
+        src.connect(filter);
+        filter.connect(modGain);
+        modGain.connect(masterGain);
+        src.start();
+
+        activeCleanup = () => {
+          try {
+            src.stop();
+            lfo?.stop();
+            src.disconnect();
+            filter.disconnect();
+            modGain.disconnect();
+          } catch {
+            // ignore
+          }
+        };
+      } else {
+        // 五声音阶柔和风铃（C6, D6, E6, G6, A6）
+        const notes = [1046.5, 1174.66, 1318.51, 1567.98, 1760.0, 2093.0];
+        const ring = () => {
+          if (!ctx || !masterGain) return;
+          const now = ctx.currentTime;
+          const freq = notes[Math.floor(Math.random() * notes.length)];
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 2.5);
+        };
+        ring();
+        const timer = window.setInterval(() => {
+          if (Math.random() > 0.28) ring();
+        }, 1600);
+        activeCleanup = () => window.clearInterval(timer);
+      }
+    };
+
+    const updateUI = () => {
+      playBtn.textContent = isPlaying ? '⏸ 暂停氛围' : '▶ 播放氛围';
+      statusEl.textContent = isPlaying ? LABELS[currentMode] : '纯浏览器合成白噪音 · 点击播放';
+      discEl.classList.toggle('playing', isPlaying);
+    };
+
+    playBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        stopCurrent();
+        isPlaying = false;
+      } else {
+        startMode(currentMode);
+        isPlaying = true;
+      }
+      updateUI();
+    });
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const m = btn.getAttribute('data-sound') as SoundMode;
+        if (!m) return;
+        currentMode = m;
+        modeBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (isPlaying) {
+          startMode(currentMode);
+        }
+        updateUI();
+      });
+    });
+
+    volEl.addEventListener('input', () => {
+      if (masterGain) {
+        masterGain.gain.value = parseFloat(volEl.value);
+      }
+    });
+  })();
+</script>

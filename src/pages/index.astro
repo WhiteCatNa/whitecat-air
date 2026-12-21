@@ -1,0 +1,239 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SoundBox from '../components/SoundBox.astro';
+import { QUOTES, SITE } from '../data/site';
+import { WORKS } from '../data/works';
+
+const featuredWorks = WORKS.slice(0, 4);
+const notes = (await getCollection('notes', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 2);
+---
+
+<BaseLayout>
+  <div class="container">
+    <!-- 新海诚晴空 / 星夜双景沉浸 Hero -->
+    <section class="hero-stage" aria-label="主视觉">
+      <img
+        src="/images/hero-day.jpg"
+        alt="夏末海滨铁道与晴空白猫插画"
+        class="hero-bg hero-bg-day"
+        fetchpriority="high"
+      />
+      <img
+        src="/images/hero-night.jpg"
+        alt="彗星划过的海滨小站与星夜白猫插画"
+        class="hero-bg hero-bg-night"
+      />
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="petals" aria-hidden="true">
+        <span class="petal" style="--x: 12%; --dur: 11s; --delay: -2s;"></span>
+        <span class="petal" style="--x: 28%; --dur: 14s; --delay: -6s;"></span>
+        <span class="petal" style="--x: 47%; --dur: 12.5s; --delay: -1s;"></span>
+        <span class="petal" style="--x: 66%; --dur: 15s; --delay: -8s;"></span>
+        <span class="petal" style="--x: 82%; --dur: 10.5s; --delay: -4s;"></span>
+      </div>
+
+      <div class="hero-content">
+        <div class="hero-chip">
+          <span class="hero-chip-dot" aria-hidden="true"></span>
+          <span id="hero-scene-label">晴空模式 · Summer Cumulus</span>
+        </div>
+
+        <h1 class="hero-title">
+          在海滨晴空下，<br />
+          搭一座玻璃小站。
+        </h1>
+
+        <p class="hero-sub">
+          欢迎来到 <strong>{SITE.name}</strong> —— 用 Apple Liquid Glass 的清透质感与新海诚式的夏空光影，收藏独立应用、海岸像素游戏、原创插画与日常灵感。
+        </p>
+
+        <div class="hero-actions">
+          <a href="/works" class="btn btn-apple">探索作品橱窗</a>
+          <a href="/gallery" class="btn btn-glass">进入插画廊</a>
+          <button type="button" class="btn btn-glass" id="hero-switch-sky">切换晴空 / 星夜 ✨</button>
+        </div>
+
+        <div class="hero-meta-strip mono">
+          <span id="live-clock">--:--</span>
+          <span class="hero-meta-sep">|</span>
+          <span>4 幅原创场景</span>
+          <span class="hero-meta-sep">|</span>
+          <span>ZERO BACKEND</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Apple 标志性 12 列 Bento Grid -->
+    <div class="bento-grid">
+      <!-- Row 1 左：白猫看板名片 + 每日一言 -->
+      <section class="glass glass-interactive bento-card span-7 profile-card" aria-label="关于白猫">
+        <div class="profile-top">
+          <img
+            src="/images/avatar.jpg"
+            alt="戴银色耳机的二次元白猫头像"
+            class="squircle-avatar"
+            width="84"
+            height="84"
+          />
+          <div>
+            <div class="kicker">WhiteCat Persona</div>
+            <h2 class="card-h2">WhiteCatNa</h2>
+            <p class="card-p">独立开发者 · 工程测量 × 软件工具 · 偏爱蓝天、铁道与干净的界面</p>
+          </div>
+        </div>
+
+        <div class="pill-tags">
+          <span class="soft-pill">🍎 Apple Glass Aesthetics</span>
+          <span class="soft-pill">☁️ 新海诚晴空 / 星夜</span>
+          <span class="soft-pill">🐾 白猫手帐</span>
+          <span class="soft-pill">🌊 《潮间带》</span>
+          <span class="soft-pill">🚄 铁道 × 代码</span>
+        </div>
+
+        <div class="quote-box">
+          <div>
+            <p class="quote-text" id="quote-text">{QUOTES[0].text}</p>
+            <span class="quote-tag mono" id="quote-tag"># {QUOTES[0].tag}</span>
+          </div>
+          <button
+            type="button"
+            class="icon-circle-btn"
+            id="quote-next"
+            aria-label="换一句灵感语录"
+            title="换一句"
+          >
+            ↻
+          </button>
+        </div>
+      </section>
+
+      <!-- Row 1 右：纯前端治愈氛围音盒 -->
+      <SoundBox />
+
+      <!-- Row 2 左：晴窗工作台插画卡 -->
+      <a href="/gallery" class="glass glass-interactive bento-card span-5 art-card" aria-label="查看原创二次元插画廊">
+        <img src="/images/studio-desk.jpg" alt="晴窗下的白猫工作台二次元插画" loading="lazy" />
+        <div class="art-overlay">
+          <div>
+            <h3>原创二次元插画廊</h3>
+            <p>晴空铁道、彗星星夜与阳光书桌 · 点击全屏浏览</p>
+          </div>
+          <span class="btn btn-glass" style="padding: 7px 13px; font-size: 0.8rem;">进入 →</span>
+        </div>
+      </a>
+
+      <!-- Row 2 右：Apple App Store 风格精选作品 -->
+      <section class="glass glass-interactive bento-card span-7" aria-label="精选作品橱窗">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px;">
+          <div>
+            <div class="kicker">App Showcase</div>
+            <h2 class="card-h2">精选作品橱窗</h2>
+          </div>
+          <a href="/works" class="btn btn-tint" style="padding: 7px 14px; font-size: 0.82rem;">
+            全部 {WORKS.length} 项 →
+          </a>
+        </div>
+
+        <div class="mini-apps">
+          {featuredWorks.map((w) => (
+            <a href={w.url} target="_blank" rel="noopener noreferrer" class="app-tile">
+              <div class="app-icon" style={`background: ${w.gradient};`} aria-hidden="true">
+                {w.glyph}
+              </div>
+              <div class="app-info">
+                <div class="app-name">{w.name}</div>
+                <div class="app-sub">{w.tagline}</div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <!-- Row 3 左：最近随笔 -->
+      <section class="glass glass-interactive bento-card span-7" aria-label="最近随笔">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px;">
+          <div>
+            <div class="kicker">Field Notes</div>
+            <h2 class="card-h2">晴空随笔</h2>
+          </div>
+          <a href="/notes" class="btn btn-tint" style="padding: 7px 14px; font-size: 0.82rem;">全部随笔 →</a>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          {notes.map((n) => (
+            <a href={`/notes/${n.id}`} class="app-tile" style="justify-content: space-between;">
+              <div class="app-info">
+                <div class="app-name">{n.data.title}</div>
+                <div class="app-sub">{n.data.description}</div>
+              </div>
+              <span class="soft-pill mono" style="flex-shrink: 0;">{n.data.mood}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <!-- Row 3 右：技术主站直达卡 -->
+      <section class="glass glass-interactive bento-card span-5" style="display: flex; flex-direction: column; justify-content: space-between; gap: 16px;" aria-label="双站互联">
+        <div>
+          <div class="kicker">Connected Space</div>
+          <h2 class="card-h2">双站互联 · 工程主站</h2>
+          <p class="card-p">
+            需要算坐标正反算、圆曲线要素、水准闭合差平差或看 KaTeX 工程笔记？一键直达极简图纸风技术主站。
+          </p>
+        </div>
+        <div class="bridge-actions">
+          <a href={SITE.techSite} target="_blank" rel="noopener noreferrer" class="btn btn-tint">
+            打开 whitecatna.pages.dev ↗
+          </a>
+          <a href={SITE.github} target="_blank" rel="noopener noreferrer" class="btn btn-tint">
+            GitHub ↗
+          </a>
+        </div>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline define:vars={{ quotes: QUOTES }}>
+  (() => {
+    const clockEl = document.getElementById('live-clock');
+    const sceneLabel = document.getElementById('hero-scene-label');
+    const heroSwitch = document.getElementById('hero-switch-sky');
+    const quoteText = document.getElementById('quote-text');
+    const quoteTag = document.getElementById('quote-tag');
+    const quoteNext = document.getElementById('quote-next');
+
+    const updateClock = () => {
+      if (!clockEl) return;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      clockEl.textContent = `LOCAL ${hh}:${mm}`;
+    };
+    updateClock();
+    window.setInterval(updateClock, 15000);
+
+    const syncSceneText = () => {
+      if (!sceneLabel) return;
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      sceneLabel.textContent = isDark ? '星夜模式 · Comet Trail' : '晴空模式 · Summer Cumulus';
+    };
+    syncSceneText();
+    window.addEventListener('air-theme-change', syncSceneText);
+
+    heroSwitch?.addEventListener('click', () => {
+      document.getElementById('sky-toggle')?.click();
+    });
+
+    let qIdx = 0;
+    quoteNext?.addEventListener('click', () => {
+      qIdx = (qIdx + 1) % quotes.length;
+      if (quoteText) quoteText.textContent = quotes[qIdx].text;
+      if (quoteTag) quoteTag.textContent = `# ${quotes[qIdx].tag}`;
+    });
+  })();
+</script>
